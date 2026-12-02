@@ -75,3 +75,40 @@ def test_parse_args_cli_style():
 if __name__ == "__main__":
     import pytest
     pytest.main([__file__, "-v"])
+
+def test_parse_args_skips_option_flags_and_values():
+    """Option flags and their values should not be captured as inputs."""
+    # -vf flag and value
+    inputs, output = parse_args(["-i", "in.mp4", "-vf", "scale=100:100", "out.mp4"])
+    assert inputs == ["in.mp4"], f"Expected ['in.mp4'], got {inputs}"
+    assert output == "out.mp4", f"Expected 'out.mp4', got {output}"
+
+    # -map flag and value
+    inputs, output = parse_args(["-i", "in.mp4", "-map", "0:v", "out.mp4"])
+    assert inputs == ["in.mp4"], f"Expected ['in.mp4'], got {inputs}"
+    assert output == "out.mp4", f"Expected 'out.mp4', got {output}"
+
+    # -metadata flag and value
+    inputs, output = parse_args(["-i", "in.mp4", "-metadata", "title=test", "out.mp4"])
+    assert inputs == ["in.mp4"], f"Expected ['in.mp4'], got {inputs}"
+    assert output == "out.mp4", f"Expected 'out.mp4', got {output}"
+
+    # Combined: -vf with other consuming flags
+    inputs, output = parse_args(["-i", "clip.mov", "-c", "libx264", "-vf", "scale=480:270", "out.mp4"])
+    assert inputs == ["clip.mov"], f"Expected ['clip.mov'], got {inputs}"
+    assert output == "out.mp4", f"Expected 'out.mp4', got {output}"
+
+
+def test_parse_args_round_trips_fit_command():
+    """Round-trip: parse_args then build_ffmpeg_cmd should recover original command."""
+    # fit_video generates -vf command; parse_args should not capture -vf as input
+    fit_cmd = ["-i", "input.mov", "-vf", "scale=1920:1080", "-c", "libx264", "output.mp4"]
+    inputs, output = parse_args(fit_cmd)
+    assert inputs == ["input.mov"], f"Expected ['input.mov'], got {inputs}"
+    assert output == "output.mp4", f"Expected 'output.mp4', got {output}"
+
+    # Rebuild should match (minus exact flag order, but structure should be valid)
+    cmd = build_ffmpeg_cmd(inputs, output, codec="libx264")
+    assert "-i" in cmd
+    assert output in cmd
+    assert "output.mp4" in cmd

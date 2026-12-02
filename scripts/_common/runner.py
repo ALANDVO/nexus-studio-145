@@ -23,7 +23,7 @@ from typing import List, Tuple, Set, FrozenSet
 # Flags where the next argument is meaningful.
 # -i: next argument is an input file (captured as input)
 # -c, -b, -r, -s, -t, -ss, -to: next argument is a value (not an input)
-CONSUMING_FLAGS: FrozenSet[str] = frozenset({"-i", "-c", "-b", "-r", "-s", "-t", "-ss", "-to"})
+CONSUMING_FLAGS: FrozenSet[str] = frozenset({"-i", "-c", "-b", "-r", "-s", "-t", "-ss", "-to", "-vf", "-map", "-metadata"})
 
 
 def parse_args(argv: List[str]) -> Tuple[List[str], str]:
@@ -64,7 +64,7 @@ def parse_args(argv: List[str]) -> Tuple[List[str], str]:
             # we'll handle it separately; just skip the flag position
             skip_set.add(i)
             i -= 1
-        elif tok in {"-c", "-b", "-r", "-s", "-t", "-ss", "-to"}:
+        elif tok in CONSUMING_FLAGS:
             # These flags consume their argument; mark both flag and argument
             skip_set.add(i)
             if i + 1 < n:
