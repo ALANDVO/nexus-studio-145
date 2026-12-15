@@ -44,6 +44,24 @@ def fit_video(inputs: list[str], output: str, fit_mode: str = "cover", **options
     if fit_mode not in ("cover", "contain"):
         raise ValueError(f"Invalid fit_mode '{fit_mode}'; expected 'cover' or 'contain'")
 
+    # Validate width and height if provided
+    width = options.get("width")
+    height = options.get("height")
+    if width is not None:
+        try:
+            width = int(width)
+            if width <= 0:
+                raise ValueError(f"width must be a positive integer, got {width}")
+        except (ValueError, TypeError):
+            raise ValueError(f"width must be a positive integer, got {width}")
+    if height is not None:
+        try:
+            height = int(height)
+            if height <= 0:
+                raise ValueError(f"height must be a positive integer, got {height}")
+        except (ValueError, TypeError):
+            raise ValueError(f"height must be a positive integer, got {height}")
+
     # Determine scale/resize parameters based on fit_mode
     # For now, use a simple approach: scale to target then crop/letterbox
     # The actual scale values will be supplied by the caller or derived

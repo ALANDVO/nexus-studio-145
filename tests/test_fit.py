@@ -77,6 +77,72 @@ def test_fit_with_codec():
     assert "crop" in vf_filter
 
 
+def test_fit_negative_width():
+    """fit_video raises ValueError for negative width."""
+    try:
+        fit_video(["src.mp4"], "out.mp4", fit_mode="cover", width=-100)
+        assert False, "Expected ValueError for negative width"
+    except ValueError as e:
+        assert "width must be a positive integer" in str(e)
+
+
+def test_fit_zero_width():
+    """fit_video raises ValueError for zero width."""
+    try:
+        fit_video(["src.mp4"], "out.mp4", fit_mode="cover", width=0)
+        assert False, "Expected ValueError for zero width"
+    except ValueError as e:
+        assert "width must be a positive integer" in str(e)
+
+
+def test_fit_negative_height():
+    """fit_video raises ValueError for negative height."""
+    try:
+        fit_video(["src.mp4"], "out.mp4", fit_mode="cover", height=-100)
+        assert False, "Expected ValueError for negative height"
+    except ValueError as e:
+        assert "height must be a positive integer" in str(e)
+
+
+def test_fit_zero_height():
+    """fit_video raises ValueError for zero height."""
+    try:
+        fit_video(["src.mp4"], "out.mp4", fit_mode="cover", height=0)
+        assert False, "Expected ValueError for zero height"
+    except ValueError as e:
+        assert "height must be a positive integer" in str(e)
+
+
+def test_fit_invalid_width_type():
+    """fit_video raises ValueError for non-integer width."""
+    try:
+        fit_video(["src.mp4"], "out.mp4", fit_mode="cover", width="not_a_number")
+        assert False, "Expected ValueError for invalid width type"
+    except ValueError as e:
+        assert "width must be a positive integer" in str(e)
+
+
+def test_fit_invalid_height_type():
+    """fit_video raises ValueError for non-integer height."""
+    try:
+        fit_video(["src.mp4"], "out.mp4", fit_mode="cover", height="not_a_number")
+        assert False, "Expected ValueError for invalid height type"
+    except ValueError as e:
+        assert "height must be a positive integer" in str(e)
+
+
+def test_fit_positive_width_accepted():
+    """fit_video accepts positive width values."""
+    cmd = fit_video(["src.mp4"], "out.mp4", fit_mode="cover", width=1280)
+    assert "-i" in cmd
+
+
+def test_fit_positive_height_accepted():
+    """fit_video accepts positive height values."""
+    cmd = fit_video(["src.mp4"], "out.mp4", fit_mode="cover", height=720)
+    assert "-i" in cmd
+
+
 if __name__ == "__main__":
     import pytest
     pytest.main([__file__, "-v"])
