@@ -73,9 +73,19 @@ def fit_video(inputs: list[str], output: str, fit_mode: str = "cover", **options
 
 def _fit_filter(fit_mode: str, **options) -> str:
     """Return the ffmpeg video filter string for the given fit mode."""
-    # Target dimensions from options, or defaults
-    target_w = options.get("width", 1920)
-    target_h = options.get("height", 1080)
+    # Target dimensions from options, or defaults.
+    # Use explicit key check to avoid None values being returned when
+    # width/height are passed as None (which would break the ffmpeg filter).
+    if "width" in options and options["width"] is None:
+        width = 1920
+    else:
+        width = options.get("width", 1920)
+    if "height" in options and options["height"] is None:
+        height = 1080
+    else:
+        height = options.get("height", 1080)
+    target_w = width
+    target_h = height
 
     if fit_mode == "cover":
         # Scale to cover: scale keeping aspect, then crop to exact size
