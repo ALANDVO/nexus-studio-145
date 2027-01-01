@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.4.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
@@ -29,6 +33,7 @@ Partial code published for continued development. Known issues: STATUS.md.
 All notable changes to this project will be documented in this file.
 
 ## Unreleased
+- Added crop geometry reporting to `fit.py` `_fit_filter` function: when custom width/height are specified, the ffmpeg filter string now includes the crop rectangle coordinates (`crop=W:H:(iw-W)/2:(ih-H)/2` for cover mode and `pad=W:H:(ow-W)/2:(oh-H)/2` for contain mode). This helps users understand what area is being cropped or letterboxed, aligning with issue #570 direction of reporting reframe results.
 
 - Fixed `scripts/_common/fit.py:_fit_filter` to handle `width=None`/`height=None` edge case
 - `scripts/_common/runner.py` — one reader of command inputs and output
